@@ -1,0 +1,67 @@
+name: Gerar APK do LivroLivre
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Clonar repositório
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Configurar Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-35 build-tools;34.0.0 build-tools;35.0.1
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar frontend
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [[ -z "$VITE_SUPABASE_URL" || -z "$VITE_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Configure os dois secrets do Supabase em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          npm run build
+
+      - name: Sincronizar Capacitor
+        run: npx cap sync android
+
+      - name: Compilar APK debug
+        working-directory: android
+        run: bash ./gradlew assembleDebug
+
+      - name: Preparar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk LivroLivre.apk
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v6
+        with:
+          name: LivroLivre
+          path: LivroLivre.apk
+          if-no-files-found: error

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#214C35</item>
+        <item name="colorAccent">#214C35</item>
+        <item name="android:windowBackground">#F7F6EF</item>
+        <item name="android:statusBarColor">#F7F6EF</item>
+        <item name="android:navigationBarColor">#F7F6EF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBar" parent="AppTheme" />
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F7F6EF</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_livrolivre</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>
